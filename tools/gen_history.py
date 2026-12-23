@@ -66,7 +66,7 @@ def clean_title(raw):
 def bullets(body, title):
     out = []
     for raw in body.splitlines():
-        if not raw.strip() or TEMPLATE_LINE.match(raw):
+        if not raw.strip() or TEMPLATE_LINE.match(raw) or 'Agent-Logs-Url:' in raw or '/sessions/' in raw:
             continue
         text = re.sub(r'^\s*\[Desc\]\s*', '', raw, flags=re.I).strip()
         if not text or clean_title(text) == title:
@@ -146,6 +146,8 @@ def read_repo(repo):
         when = datetime.datetime.fromisoformat(date).astimezone(KST)
         lines = body.strip().splitlines()
         title = clean_title(lines[0] if lines else '')
+        if title == 'Initial plan':
+            continue
         areas = collections.OrderedDict()
         files = []
         for row in stat.strip().splitlines():

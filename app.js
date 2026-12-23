@@ -115,12 +115,12 @@
     var repo = el.getAttribute('data-gh-issues-list');
 
     fetch('https://api.github.com/repos/' + repo + '/issues?state=open&per_page=20')
-      .then(function (res) { return res.ok ? res.json() : []; })
+      .then(function (res) { if (!res.ok) throw new Error('GitHub HTTP ' + res.status); return res.json(); })
       .then(function (issues) {
         issues = (issues || []).filter(function (i) { return !i.pull_request; });
 
         if (!issues.length) {
-          el.innerHTML = '<p class="foot-line" style="font-size:13px;">지금 열려 있는 이슈 없음.</p>';
+          el.innerHTML = '<p class="foot-line" style="font-size:13px;">현재 열린 이슈 0건</p>';
           return;
         }
 
@@ -134,7 +134,7 @@
         }).join('');
       })
       .catch(function () {
-        el.innerHTML = '<p class="foot-line" style="font-size:13px;">GitHub에서 못 불러옴 — ' +
+        el.innerHTML = '<p class="foot-line" style="font-size:13px;">GitHub 목록 조회 실패 · ' +
           '<a href="https://github.com/' + repo + '/issues" target="_blank" rel="noopener">직접 보기 →</a></p>';
       });
   });
