@@ -78,6 +78,7 @@
 // "미해결" forever. data-gh-issue="owner/repo#123" on the .issue-state span.
 // Falls back to whatever state is already written in the markup on failure.
 (function () {
+  var en = document.documentElement.lang === 'en';
   var badges = document.querySelectorAll('[data-gh-issue]');
   if (!badges.length) { return; }
 
@@ -90,10 +91,11 @@
       .then(function (data) {
         if (!data || !data.state) { return; }
         var closed = data.state === 'closed';
-        el.textContent = closed ? '해결' : '미해결';
+        el.textContent = closed ? (en ? 'Resolved' : '해결') : (en ? 'Open' : '미해결');
         el.classList.toggle('closed', closed);
         el.classList.toggle('open', !closed);
-        el.title = 'GitHub에서 실시간으로 가져온 상태 (' + new Date().toLocaleDateString('ko-KR') + ' 기준)';
+        el.title = en ? 'Live state from GitHub (' + new Date().toLocaleDateString('en-US') + ')'
+          : 'GitHub에서 실시간으로 가져온 상태 (' + new Date().toLocaleDateString('ko-KR') + ' 기준)';
       })
       .catch(function () { /* keep the static fallback state already in the markup */ });
   });
@@ -110,6 +112,7 @@
     return div.innerHTML;
   }
 
+  var en = document.documentElement.lang === 'en';
   var lists = document.querySelectorAll('[data-gh-issues-list]');
   lists.forEach(function (el) {
     var repo = el.getAttribute('data-gh-issues-list');
@@ -120,7 +123,7 @@
         issues = (issues || []).filter(function (i) { return !i.pull_request; });
 
         if (!issues.length) {
-          el.innerHTML = '<p class="foot-line" style="font-size:13px;">현재 열린 이슈 0건</p>';
+          el.innerHTML = '<p class="foot-line" style="font-size:13px;">' + (en ? 'No open issues' : '현재 열린 이슈 0건') + '</p>';
           return;
         }
 
@@ -129,13 +132,13 @@
             '<span class="issue-num mono">#' + i.number + '</span>' +
             '<span class="issue-title"><a href="' + i.html_url + '" target="_blank" rel="noopener">' +
               escapeHtml(i.title) + '</a></span>' +
-            '<span class="issue-state open mono">미해결</span>' +
+            '<span class="issue-state open mono">' + (en ? 'Open' : '미해결') + '</span>' +
             '</div></div>';
         }).join('');
       })
       .catch(function () {
-        el.innerHTML = '<p class="foot-line" style="font-size:13px;">GitHub 목록 조회 실패 · ' +
-          '<a href="https://github.com/' + repo + '/issues" target="_blank" rel="noopener">직접 보기 →</a></p>';
+        el.innerHTML = '<p class="foot-line" style="font-size:13px;">' + (en ? 'Could not load the GitHub list' : 'GitHub 목록 조회 실패') + ' · ' +
+          '<a href="https://github.com/' + repo + '/issues" target="_blank" rel="noopener">' + (en ? 'View on GitHub →' : '직접 보기 →') + '</a></p>';
       });
   });
 }());
