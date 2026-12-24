@@ -24,19 +24,20 @@ if (currentProject) {
   }
 }
 
+const [playLabel, pauseLabel] = document.documentElement.lang === 'en' ? ['Play', 'Pause'] : ['재생', '일시 정지'];
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 for (const video of document.querySelectorAll('video')) {
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'clip-toggle';
-  toggle.setAttribute('aria-label', video.getAttribute('aria-label') + ' 재생');
+  toggle.setAttribute('aria-label', video.getAttribute('aria-label') + ' ' + playLabel);
   video.controls = false;
   const frame = document.createElement('div');
   frame.className = 'clip-frame';
   video.before(frame);
   frame.append(video, toggle);
   const update = () => {
-    toggle.textContent = video.paused ? '재생' : '일시 정지';
+    toggle.textContent = video.paused ? playLabel : pauseLabel;
     toggle.setAttribute('aria-label', video.getAttribute('aria-label') + ' ' + toggle.textContent);
   };
   let pausedByUser = false;
