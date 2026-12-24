@@ -68,3 +68,34 @@ for (const region of document.querySelectorAll('.uml-scroll, .table-scroll, nav 
     region.classList.toggle('at-end', region.scrollLeft + region.clientWidth >= region.scrollWidth - 1);
   }, { passive: true });
 }
+
+// Korean and English versions of a page share one discussion, named after the file.
+const pageName = location.pathname.split('/').pop().replace('.html', '');
+if (currentProject && pageName) {
+  const english = document.documentElement.lang === 'en';
+  const comments = document.createElement('section');
+  comments.id = 'comments';
+  comments.innerHTML = `<header class="section-title"><h2>${english ? 'Comments' : '댓글'}</h2></header><p><a href="https://github.com/Winteradio/Winteradio.github.io/discussions">${english ? 'All comments' : '전체 댓글'} ↗</a></p>`;
+  const widget = document.createElement('script');
+  Object.assign(widget.dataset, {
+    repo: 'Winteradio/Winteradio.github.io', repoId: 'R_kgDOTgcfJg',
+    category: 'Announcements', categoryId: 'DIC_kwDOTgcfJs4DOO6z',
+    mapping: 'specific', term: pageName, strict: '1',
+    reactionsEnabled: '0', emitMetadata: '0', inputPosition: 'top',
+    theme: 'light', lang: english ? 'en' : 'ko', loading: 'lazy'
+  });
+  widget.src = 'https://giscus.app/client.js';
+  widget.crossOrigin = 'anonymous';
+  widget.async = true;
+  comments.append(widget);
+  document.querySelector('main').append(comments);
+}
+
+fetch('https://winteradio.goatcounter.com/counter/TOTAL.json')
+  .then(response => response.ok ? response.json() : Promise.reject(response.status))
+  .then(({ count }) => {
+    const visits = document.createElement('span');
+    visits.textContent = `${document.documentElement.lang === 'en' ? 'Visits' : '방문'} ${count}`;
+    document.querySelector('footer strong').after(visits);
+  })
+  .catch(() => {}); // Blocked or disabled counter: leave the footer as it is.
