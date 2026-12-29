@@ -12,7 +12,7 @@ public:
 
 int main()
 {
-    Init(1024 * 1024, 1000000); // 1MB pools, 1ms Purge time budget
+    Init(1024 * 1024, 1); // 1MB pools, 1ms Purge time budget
 
     ObjectPtr&lt;MyClass&gt; obj  = MakePtr&lt;MyClass&gt;();      // Passive handle, not a GC root
     RootPtr&lt;MyClass&gt;   root = MakePtr&lt;MyClass&gt;();      // Constructor calls AddRoot(this) -&gt; GC root
