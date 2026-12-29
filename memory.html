@@ -12,7 +12,7 @@ public:
 
 int main()
 {
-    Init(1024 * 1024, 1000000); // Pool 크기 1MB, Purge 시간 예산 1ms
+    Init(1024 * 1024, 1); // Pool 크기 1MB, Purge 시간 예산 1ms
 
     ObjectPtr&lt;MyClass&gt; obj  = MakePtr&lt;MyClass&gt;();      // 비활성 Handle — GC root 아님
     RootPtr&lt;MyClass&gt;   root = MakePtr&lt;MyClass&gt;();      // 생성자가 AddRoot(this) 호출 -&gt; GC root
